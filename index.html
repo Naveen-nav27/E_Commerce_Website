@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Naveen Enterprise – Flash Sale Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="style.css?v=5" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Supabase CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+</head>
+
+
+<body>
+    <!-- ════════════════════════════  LANDING PAGE  ════════════════════════════ -->
+    <section id="landing-page" class="landing-page light-theme">
+        <div class="landing-bg-overlay"></div>
+        <img src="landing_bg_light.png" alt="" class="landing-bg-img">
+
+        <!-- Top Right Admin Link -->
+        <a href="javascript:void(0)" class="landing-admin-link" onclick="showAdminPanel()">
+            <i class="fas fa-chart-line"></i>
+            <span>Admin panel</span>
+        </a>
+
+        <div class="landing-content">
+            <div class="landing-brand">
+                <div class="l-logo">
+                    <img src="ne_logo_v2.png" alt="Naveen Enterprise Logo"
+                        style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">
+                </div>
+                <h1 class="landing-brand-name"><span class="brand-naveen">Naveen</span><span
+                        class="brand-enterprise">Enterprise</span></h1>
+                <p class="landing-subtitle">Premium Groceries &amp; Real-Time Management</p>
+            </div>
+
+
+            <div class="landing-options">
+                <div class="option-card" onclick="showStore()">
+                    <div class="option-icon"><i class="fas fa-shopping-cart"></i></div>
+                    <h3>Shop Now</h3>
+                    <p>Browse our premium collection and order fresh daily essentials.</p>
+                    <button class="option-btn">Enter Store</button>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <div id="store-front" class="hidden">
+
+
+        <!-- ════════════════════════════  TOP NAV  ════════════════════════════ -->
+        <header class="topnav">
+            <div class="nav-inner">
+                <div class="brand">
+                    <span class="brand-logo"><i class="fas fa-bolt-lightning"></i></span>
+                    <span class="brand-name">Naveen<em>Enterprise</em></span>
+                </div>
+
+
+                <!-- Hamburger for Mobile -->
+                <div class="hamburger-menu" id="hamburgerBtn" onclick="toggleMobileMenu()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <!-- Mobile Nav Action Bar (visible only on mobile, shown via CSS) -->
+                <div class="mobile-nav-actions" style="display:none;">
+                    <button class="mobile-cart-btn" onclick="exitToLanding()"
+                        style="background:none;border:none;cursor:pointer;flex-direction:column;">
+                        <i class="fas fa-home"></i>
+                        <span class="mob-label" style="display:none;font-size:0.65rem;margin-top:2px;">Home</span>
+                    </button>
+                    <button class="mobile-cart-btn" onclick="toggleCart()"
+                        style="background:none;border:none;cursor:pointer;flex-direction:column;position:relative;">
+                        <i class="fas fa-cart-shopping"></i>
+                        <span class="cart-badge" id="cartCountMobile">0</span>
+                        <span class="mob-label" style="display:none;font-size:0.65rem;margin-top:2px;">Cart</span>
+                    </button>
+                    <button class="mobile-cart-btn" onclick="openOrderHistoryModal()"
+                        style="background:none;border:none;cursor:pointer;flex-direction:column;">
+                        <i class="fas fa-clock-rotate-left"></i>
+                        <span class="mob-label" style="display:none;font-size:0.65rem;margin-top:2px;">Orders</span>
+                    </button>
+                </div>
+
+                <div class="nav-search">
+                    <span class="search-icon"><i class="fas fa-magnifying-glass"></i></span>
+                    <input type="text" id="searchInput" placeholder='Search "milk, chips, snacks…"'
+                        oninput="filterProducts()" />
+                </div>
+                <div class="nav-actions">
+                    <button class="nav-btn home-btn" onclick="exitToLanding()"><i class="fas fa-home"></i> Home</button>
+                    <button class="nav-btn" onclick="openOrderHistoryModal()"><i class="fas fa-clock-rotate-left"></i>
+                        My Orders</button>
+                    <button class="nav-btn cart-btn" onclick="toggleCart()">
+                        <i class="fas fa-cart-shopping"></i> Cart <span class="cart-badge" id="cartCount">0</span>
+                    </button>
+                </div>
+
+            </div>
+        </header>
+
+        <!-- ════════════════════════════  HERO BANNER  ════════════════════════ -->
+        <section class="hero">
+            <div class="hero-content">
+                <!-- rotating badge -->
+                <div class="hero-badge"><i class="fas fa-bolt"></i> Flash Sale Active</div>
+
+                <!-- Rotating offer slides -->
+                <div class="hero-ticker">
+                    <div class="hero-slide active" id="hs0">
+                        <h1>Freshness Delivered in <span class="highlight">7 Minutes</span></h1>
+                        <p class="hero-offer-line">Fastest delivery for your daily essentials.</p>
+                    </div>
+
+                    <div class="hero-slide" id="hs1">
+                        <div class="hs-flex">
+                            <div class="hs-text">
+                                <h1>Up to <span class="highlight">50% OFF</span> on Dairy Essentials</h1>
+                                <p class="hero-offer-line">Premium milk, cheese, and butter products.</p>
+                            </div>
+                            <div class="hs-image">
+                                <img src="cat_dairy.png" alt="Dairy Specials">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="hero-slide" id="hs2">
+                        <h1>Organic Groceries for <span class="highlight">Healthy Living</span></h1>
+                        <p class="hero-offer-line">Sourced directly from local farms.</p>
+                    </div>
+                </div><!-- /hero-ticker -->
+
+                <!-- Dot indicators -->
+                <div class="hero-dots">
+                    <span class="hero-dot active" onclick="goSlide(0)"></span>
+                    <span class="hero-dot" onclick="goSlide(1)"></span>
+                    <span class="hero-dot" onclick="goSlide(2)"></span>
+                    <span class="hero-dot" onclick="goSlide(3)"></span>
+                    <span class="hero-dot" onclick="goSlide(4)"></span>
+                </div>
+
+                <button class="hero-cta" onclick="scrollToProducts()">Shop Now →</button>
+            </div>
+            <!-- hero-stats removed from here -->
+        </section>
+
+
+        <!-- ════════════════════════════  OFFERS SECTION  ═══════════════════════ -->
+        <div class="offers-section">
+            <div class="offers-label">Today's Deals</div>
+            <div class="offers-track-wrap">
+                <div class="offers-track">
+                    <!-- Original set of 8 cards -->
+                    <div class="offer-card oc-green">
+                        <div class="oc-tag">DAIRY SPECIAL</div>
+                        <div class="oc-title">Fresh Milk & Butter</div>
+                        <div class="oc-sub">Flat 30% OFF on select items</div>
+                        <div class="oc-code">Code: <strong>FRESH30</strong></div>
+                    </div>
+
+                    <div class="offer-card oc-amber">
+                        <div class="oc-tag">SNACK FEST</div>
+                        <div class="oc-title">Artisanal Snacks</div>
+                        <div class="oc-sub">Save ₹50 on orders above ₹199</div>
+                        <div class="oc-code">Code: <strong>SNACK50</strong></div>
+                    </div>
+
+                    <div class="offer-card oc-dark">
+                        <div class="oc-tag">PANTRY STAPLES</div>
+                        <div class="oc-title">Organic Groceries</div>
+                        <div class="oc-sub">Sourced from local farms</div>
+                        <div class="oc-code">Auto-Applied</div>
+                    </div>
+
+                    <div class="offer-card oc-gold">
+                        <div class="oc-tag">FRESH MORNING</div>
+                        <div class="oc-title">Season's Fruits</div>
+                        <div class="oc-sub">Up to 40% OFF on organic picks</div>
+                        <div class="oc-code">Code: <strong>FARM40</strong></div>
+                    </div>
+
+                    <div class="offer-card oc-emerald">
+                        <div class="oc-tag">BEVERAGE BASH</div>
+                        <div class="oc-title">Pure Juices & Brews</div>
+                        <div class="oc-sub">Buy 2 Get 1 on all cold brews</div>
+                        <div class="oc-code">Auto-Applied</div>
+                    </div>
+
+                    <div class="offer-card oc-rose">
+                        <div class="oc-tag">LUXURY CARE</div>
+                        <div class="oc-title">Personal Wellness</div>
+                        <div class="oc-sub">Flat ₹100 OFF on beauty kits</div>
+                        <div class="oc-code">Code: <strong>GLOW100</strong></div>
+                    </div>
+
+                    <div class="offer-card oc-slate">
+                        <div class="oc-tag">BAKERY FRESH</div>
+                        <div class="oc-title">Artisan Breads</div>
+                        <div class="oc-sub">Baked daily, delivered fresh</div>
+                        <div class="oc-code">Code: <strong>BAKE15</strong></div>
+                    </div>
+
+                    <div class="offer-card oc-indigo">
+                        <div class="oc-tag">CLEAN HOME</div>
+                        <div class="oc-title">Kitchen Essentials</div>
+                        <div class="oc-sub">Save big on bulk purchases</div>
+                        <div class="oc-code">Code: <strong>HOME20</strong></div>
+                    </div>
+
+                    <!-- Duplicate set for seamless rolling -->
+                    <div class="offer-card oc-green" aria-hidden="true">
+                        <div class="oc-tag">DAIRY SPECIAL</div>
+                        <div class="oc-title">Fresh Milk & Butter</div>
+                        <div class="oc-sub">Flat 30% OFF on select items</div>
+                        <div class="oc-code">Code: <strong>FRESH30</strong></div>
+                    </div>
+                    <div class="offer-card oc-amber" aria-hidden="true">
+                        <div class="oc-tag">SNACK FEST</div>
+                        <div class="oc-title">Artisanal Snacks</div>
+                        <div class="oc-sub">Save ₹50 on orders above ₹199</div>
+                        <div class="oc-code">Code: <strong>SNACK50</strong></div>
+                    </div>
+                    <div class="offer-card oc-dark" aria-hidden="true">
+                        <div class="oc-tag">PANTRY STAPLES</div>
+                        <div class="oc-title">Organic Groceries</div>
+                        <div class="oc-sub">Sourced from local farms</div>
+                        <div class="oc-code">Auto-Applied</div>
+                    </div>
+                    <div class="offer-card oc-gold" aria-hidden="true">
+                        <div class="oc-tag">FRESH MORNING</div>
+                        <div class="oc-title">Season's Fruits</div>
+                        <div class="oc-sub">Up to 40% OFF on organic picks</div>
+                        <div class="oc-code">Code: <strong>FARM40</strong></div>
+                    </div>
+                    <div class="offer-card oc-emerald" aria-hidden="true">
+                        <div class="oc-tag">BEVERAGE BASH</div>
+                        <div class="oc-title">Pure Juices & Brews</div>
+                        <div class="oc-sub">Buy 2 Get 1 on all cold brews</div>
+                        <div class="oc-code">Auto-Applied</div>
+                    </div>
+                    <div class="offer-card oc-rose" aria-hidden="true">
+                        <div class="oc-tag">LUXURY CARE</div>
+                        <div class="oc-title">Personal Wellness</div>
+                        <div class="oc-sub">Flat ₹100 OFF on beauty kits</div>
+                        <div class="oc-code">Code: <strong>GLOW100</strong></div>
+                    </div>
+                    <div class="offer-card oc-slate" aria-hidden="true">
+                        <div class="oc-tag">BAKERY FRESH</div>
+                        <div class="oc-title">Artisan Breads</div>
+                        <div class="oc-sub">Baked daily, delivered fresh</div>
+                        <div class="oc-code">Code: <strong>BAKE15</strong></div>
+                    </div>
+                    <div class="offer-card oc-indigo" aria-hidden="true">
+                        <div class="oc-tag">CLEAN HOME</div>
+                        <div class="oc-title">Kitchen Essentials</div>
+                        <div class="oc-sub">Save big on bulk purchases</div>
+                        <div class="oc-code">Code: <strong>HOME20</strong></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ════════════════════════════  CATEGORY TABS  ══════════════════════ -->
+        <div class="category-bar" id="products-section">
+            <button class="cat-btn active" onclick="filterByCategory('all',this)">
+                <i class="fas fa-layer-group"></i> All
+            </button>
+            <button class="cat-btn" onclick="filterByCategory('Groceries',this)">
+                <i class="fas fa-basket-shopping"></i> Groceries
+            </button>
+            <button class="cat-btn" onclick="filterByCategory('Snacks',this)">
+                <i class="fas fa-cookie"></i> Snacks
+            </button>
+            <button class="cat-btn" onclick="filterByCategory('Dairy',this)">
+                <i class="fas fa-cow"></i> Dairy
+            </button>
+            <button class="cat-btn" onclick="filterByCategory('Beverages',this)">
+                <i class="fas fa-glass-water"></i> Beverages
+            </button>
+            <button class="cat-btn" onclick="filterByCategory('Personal Care',this)">
+                <i class="fas fa-spa"></i> Personal Care
+            </button>
+            <button class="cat-btn" onclick="filterByCategory('Bakery',this)">
+                <i class="fas fa-bread-slice"></i> Bakery
+            </button>
+        </div>
+
+
+        <!-- ════════════════════════════  PRODUCT GRID  ═══════════════════════ -->
+        <main class="product-grid" id="productGrid"></main>
+        <div id="emptyState" class="empty-state hidden">
+            <div class="empty-icon"><i class="fas fa-box-open"></i></div>
+            <h3>No products found</h3>
+            <p>Try a different category or add a new product.</p>
+        </div>
+
+        <!-- ════════════════════════════  CART SIDEBAR  ═══════════════════════ -->
+        <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+        <aside class="cart-sidebar" id="cartSidebar">
+            <div class="cart-header">
+                <h2><i class="fas fa-shopping-cart"></i> My Cart</h2>
+                <button onclick="toggleCart()">✕</button>
+            </div>
+            <div class="cart-items" id="cartItems">
+                <div class="cart-empty-state">
+                    <i class="fas fa-cart-shopping"></i>
+                    <p>Your cart is empty</p>
+                </div>
+            </div>
+            <div class="cart-footer" id="cartFooter" style="display:none;">
+                <div class="cart-total">Total: <strong id="cartTotal">₹0</strong></div>
+                <button class="checkout-btn" onclick="openCheckout()">
+                    Proceed to Checkout <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Global Modals and Toast moved to top level -->
+
+        <!-- ════════════════════════════  FOOTER SECTION  ════════════════════════ -->
+        <footer class="site-footer">
+            <div class="footer-inner">
+                <div class="footer-col brand-col">
+                    <div class="brand">
+                        <span class="brand-logo"><i class="fas fa-bolt-lightning"></i></span>
+                        <span class="brand-name">Naveen<em>Enterprise</em></span>
+                    </div>
+                    <p class="footer-tagline">High-performance grocery delivery in 7 minutes. Quality products,
+                        lightning-fast service.</p>
+                    <div class="footer-socials">
+                        <a href="#" class="social-link" title="Twitter"><i class="fab fa-x-twitter"></i></a>
+                        <a href="#" class="social-link" title="Instagram"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-link" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+
+                <div class="footer-col">
+                    <h3>Quick Links</h3>
+                    <ul class="footer-links">
+                        <li><a href="#">About Us</a></li>
+                        <li><a href="#">Categories</a></li>
+                        <li><a href="#">Offers</a></li>
+                        <li><a href="#">Admin Login</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h3>Customer Care</h3>
+                    <ul class="footer-links">
+                        <li><a href="#">Help Center</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Track Order</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col contact-col">
+                    <h3>Contact Us</h3>
+                    <div class="contact-item">
+                        <span class="contact-icon"><i class="fas fa-globe"></i></span>
+                        <a href="https://www.naveenv.com" target="_blank">www.naveenv.com</a>
+                    </div>
+                    <div class="contact-item">
+                        <span class="contact-icon"><i class="fas fa-phone"></i></span>
+                        <a href="tel:+919876543210">+91 98765 43210</a>
+                    </div>
+                    <div class="contact-item">
+                        <span class="contact-icon"><i class="fas fa-envelope"></i></span>
+                        <a href="mailto:naveen@gmail.com">naveen@gmail.com</a>
+                    </div>
+                    <div class="contact-item">
+                        <span class="contact-icon"><i class="fas fa-location-dot"></i></span>
+                        <span>123 komarapalayam, tamilnadu</span>
+                    </div>
+
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <div class="footer-bottom-inner">
+                    <p>&copy; 2026 Naveen Enterprise. All rights reserved.</p>
+                    <div class="payment-badges">
+                        <span><i class="fab fa-cc-visa"></i></span> <span><i
+                                class="fas fa-mobile-screen-button"></i></span>
+                        <span><i class="fas fa-money-bill-1-wave"></i></span>
+                    </div>
+
+                </div>
+            </div>
+        </footer>
+
+        <!-- ════════════════════════  MOBILE MENU DRAWER  ══════════════════════ -->
+        <div class="mobile-drawer-overlay" id="mobileDrawerOverlay" onclick="toggleMobileMenu()">
+            <div class="mobile-drawer" onclick="event.stopPropagation()">
+                <div class="drawer-header">
+                    <div class="brand">
+                        <span class="brand-logo"><i class="fas fa-bolt-lightning"></i></span>
+                        <span class="brand-name">Naveen<em>Menu</em></span>
+                    </div>
+
+                    <button class="close-drawer" onclick="toggleMobileMenu()">✕</button>
+                </div>
+
+                <div class="drawer-body">
+                    <div class="mobile-search-wrap">
+                        <input type="text" id="mobileSearchInput" placeholder='Search products...'
+                            oninput="filterMobileProducts(this.value)" />
+                    </div>
+
+                    <div class="drawer-actions">
+                        <button class="drawer-btn" onclick="toggleMobileMenu(); toggleCart()">
+                            <i class="fas fa-cart-shopping"></i> View Cart
+                        </button>
+                        <button class="drawer-btn" onclick="toggleMobileMenu(); toggleAdminModal()">
+                            <i class="fas fa-screwdriver-wrench"></i> Admin Panel
+                        </button>
+                        <button class="drawer-btn alert-variant hidden" id="mobileAlertBtn"
+                            onclick="toggleMobileMenu(); openLowStockModal()">
+                            <i class="fas fa-triangle-exclamation"></i> Low Stock Alerts
+                        </button>
+                    </div>
+
+
+                    <div class="drawer-footer-links">
+                        <a href="#">About Us</a>
+                        <a href="#">Categories</a>
+                        <a href="#">Privacy Policy</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /store-front -->
+
+    <!-- ════════════════════  ORDER HISTORY MODAL  ═══════════════════ -->
+    <div class="modal-overlay" id="orderHistoryOverlay">
+        <div class="modal order-history-modal">
+            <div class="modal-header">
+                <h2><i class="fas fa-clock-rotate-left"></i> My Orders</h2>
+                <button onclick="closeOrderHistoryModal()">✕</button>
+            </div>
+            <div id="orderHistoryList" class="order-history-list">
+                <!-- Rendered by JS -->
+            </div>
+        </div>
+    </div>
+    <!-- ════════════════════  ADD / EDIT PRODUCT MODAL  ═══════════════════ -->
+    <div class="modal-overlay" id="productModalOverlay">
+        <div class="modal product-modal">
+            <div class="modal-header">
+                <h2 id="modalTitle"><i class="fas fa-plus"></i> Add New Product</h2>
+                <button onclick="closeModal('productModalOverlay')">✕</button>
+            </div>
+            <form id="productForm" onsubmit="saveProduct(event)">
+                <div class="form-row">
+                    <label>Product Name *</label>
+                    <input type="text" id="f_name" placeholder="e.g. Amul Butter 500g" required />
+                </div>
+                <div class="form-row">
+                    <label>Category *</label>
+                    <select id="f_category" required>
+                        <option value="">Select category</option>
+                        <option>Groceries</option>
+                        <option>Snacks</option>
+                        <option>Dairy</option>
+                        <option>Beverages</option>
+                        <option>Personal Care</option>
+                        <option>Bakery</option>
+                    </select>
+                </div>
+                <div class="form-grid">
+                    <div class="form-row">
+                        <label>Price (₹) *</label>
+                        <input type="number" id="f_price" placeholder="99" min="1" required />
+                    </div>
+                    <div class="form-row">
+                        <label>MRP (₹)</label>
+                        <input type="number" id="f_mrp" placeholder="129" min="1" />
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="form-row">
+                        <label>Quantity *</label>
+                        <input type="number" id="f_qty" placeholder="50" min="0" required />
+                    </div>
+                    <div class="form-row">
+                        <label>Unit</label>
+                        <input type="text" id="f_unit" placeholder="500g / 1L / pcs" />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>Product Image</label>
+                    <div class="image-upload-wrapper">
+                        <div class="img-preview-box" id="imgPreview">
+                            <span class="preview-placeholder">No image selected</span>
+                        </div>
+                        <div class="upload-controls">
+                            <input type="file" id="f_image_file" accept="image/*" onchange="handleImageSelect(event)" style="display:none;" />
+                            <button type="button" class="btn-secondary mini" onclick="document.getElementById('f_image_file').click()">
+                                <i class="fas fa-upload"></i> Choose Local File
+                            </button>
+                            <input type="text" id="f_image" placeholder="Or paste image URL..." oninput="updatePreviewFromUrl(this.value)" />
+                        </div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>Description</label>
+                    <textarea id="f_desc" placeholder="Short description…" rows="2"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary"
+                        onclick="closeModal('productModalOverlay')">Cancel</button>
+                    <button type="submit" class="btn-primary" id="saveBtn">Add Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ════════════════════════  ADMIN PANEL MODAL  ══════════════════════ -->
+    <div class="modal-overlay" id="adminModalOverlay">
+        <div class="modal admin-modal">
+            <div class="modal-header">
+                <h2><i class="fas fa-tools"></i> Admin Panel</h2>
+                <div class="admin-header-actions">
+                    <button class="btn-primary mini" onclick="openAddModal()">+ Add Product</button>
+                    <button class="btn-danger mini" onclick="adminSignOut()"><i class="fas fa-right-from-bracket"></i>
+                        Sign Out</button>
+                    <button onclick="closeModal('adminModalOverlay')">✕</button>
+                </div>
+            </div>
+
+            <div class="admin-tabs">
+                <button class="atab active" onclick="switchAdminTab('dashboard',this)"><i class="fas fa-chart-line"></i>
+                    Dashboard</button>
+                <button class="atab" onclick="switchAdminTab('inventory',this)"><i class="fas fa-boxes-stacked"></i>
+                    Inventory</button>
+                <button class="atab" onclick="switchAdminTab('refill',this)"><i class="fas fa-truck-ramp-box"></i>
+                    Refill Log</button>
+                <button class="atab" onclick="switchAdminTab('alerts',this)"><i class="fas fa-triangle-exclamation"></i>
+                    Alerts</button>
+                <button class="atab" onclick="switchAdminTab('orders',this)"><i class="fas fa-receipt"></i>
+                    Orders</button>
+                <button class="atab" onclick="switchAdminTab('orderhistory',this)"><i class="fas fa-clock-rotate-left"></i>
+                    Order History</button>
+            </div>
+
+            <div id="atab_dashboard" class="atab-content">
+                <div class="admin-stats-grid">
+                    <div class="stat-card"><span id="totalProducts">0</span><small>Products</small></div>
+                    <div class="stat-card"><span id="totalLow">0</span><small>Low Stock</small></div>
+                    <div class="stat-card"><span id="totalValue">₹0</span><small>Inventory Value</small></div>
+                </div>
+            </div>
+
+
+            <div id="atab_inventory" class="atab-content hidden">
+
+                <table class="admin-table" id="adminTable">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Qty</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminTableBody"></tbody>
+                </table>
+            </div>
+
+            <div id="atab_refill" class="atab-content hidden">
+                <div class="refill-form">
+                    <h3><i class="fas fa-truck-ramp-box"></i> Log a Stock Refill</h3>
+                    <div class="form-grid">
+                        <div class="form-row">
+                            <label>Admin ID</label>
+                            <input type="text" id="r_adminId" placeholder="ADM-001" />
+                        </div>
+                        <div class="form-row">
+                            <label>Product</label>
+                            <select id="r_product"></select>
+                        </div>
+                        <div class="form-row">
+                            <label>Quantity Added</label>
+                            <input type="number" id="r_qty" placeholder="100" min="1" />
+                        </div>
+                    </div>
+                    <button class="btn-primary" onclick="logRefill()">Log Refill</button>
+                </div>
+                <table class="admin-table" style="margin-top:1.5rem">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Admin ID</th>
+                            <th>Product</th>
+                            <th>Qty Added</th>
+                        </tr>
+                    </thead>
+                    <tbody id="refillLog"></tbody>
+                </table>
+            </div>
+
+            <div id="atab_alerts" class="atab-content hidden">
+                <div class="alerts-header">
+                    <h3><i class="fas fa-triangle-exclamation"></i> Low-Stock Products (Qty &lt; 5)</h3>
+                </div>
+                <div id="alertsList"></div>
+            </div>
+
+            <div id="atab_orders" class="atab-content hidden">
+                <div id="adminOrdersList" class="order-history-list" style="padding:0.5rem 0;"></div>
+            </div>
+
+            <div id="atab_orderhistory" class="atab-content hidden">
+                <div class="admin-table-wrapper" style="overflow-x:auto;">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Date</th>
+                                <th>Customer</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminOrderHistoryTable">
+                            <!-- Rendered by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ════════════════════════  DELETE CONFIRM MODAL  ═══════════════════ -->
+    <div class="modal-overlay" id="deleteModalOverlay">
+        <div class="modal delete-modal">
+            <div class="delete-icon"><i class="fas fa-trash-can"></i></div>
+            <h2>Remove Product?</h2>
+            <p id="deleteMsg">Are you sure you want to remove this product?</p>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeModal('deleteModalOverlay')">Cancel</button>
+                <button class="btn-danger" id="confirmDeleteBtn">Yes, Remove</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ════════════════════════  PAYMENT MODAL (NEW)  ═══════════════════ -->
+    <div class="modal-overlay" id="paymentModalOverlay">
+        <div class="modal payment-premium-modal">
+            <!-- Screen 1: Customer Details (NEW) -->
+            <div id="payment_customer_screen">
+                <div class="pay-header">
+                    <button class="pay-back-btn" onclick="closeModal('paymentModalOverlay')">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <h2 class="pay-title">Customer Details</h2>
+                    <button class="pay-notif-btn">
+                        <i class="fas fa-user-check"></i>
+                    </button>
+                </div>
+                <div class="pay-body">
+                    <section class="pay-section">
+                        <h3 class="pay-section-title">Shipping Information</h3>
+                        <div class="customer-form">
+                            <div class="cform-row">
+                                <label><i class="fas fa-user"></i> Full Name</label>
+                                <input type="text" id="cust_name" placeholder="Enter your full name" required />
+                            </div>
+                            <div class="cform-row">
+                                <label><i class="fas fa-phone"></i> Mobile Number</label>
+                                <input type="tel" id="cust_phone" placeholder="98765 43210" maxlength="10" required />
+                            </div>
+                            <div class="cform-row">
+                                <label><i class="fas fa-location-dot"></i> Delivery Address</label>
+                                <textarea id="cust_address" placeholder="Flat, Street, Area, City..." rows="3"
+                                    required></textarea>
+                            </div>
+                        </div>
+                    </section>
+                    <button class="pay-now-btn" onclick="goToPaymentMode()">
+                        Next: Payment Mode <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Screen 2: Payment Mode Selection (New) -->
+            <div id="payment_mode_screen" class="hidden">
+                <div class="pay-header">
+                    <button class="pay-back-btn" onclick="switchScreen('payment_customer_screen')">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <h2 class="pay-title">Select Payment Mode</h2>
+                    <button class="pay-notif-btn"><i class="fas fa-bell"></i></button>
+                </div>
+                <div class="pay-body">
+                    <div class="pay-mode-grid">
+                        <div class="pay-mode-card" onclick="selectPaymentMode('upi')">
+                            <div class="pm-icon upi-bg"><i class="fas fa-mobile-screen-button"></i></div>
+                            <h3>UPI Payment</h3>
+                            <p>GPay, PhonePe, Paytm</p>
+                            <i class="fas fa-chevron-right arrow"></i>
+                        </div>
+                        <div class="pay-mode-card" onclick="selectPaymentMode('card')">
+                            <div class="pm-icon card-bg"><i class="fas fa-credit-card"></i></div>
+                            <h3>Credit/Debit Card</h3>
+                            <p>Visa, Mastercard, RuPay</p>
+                            <i class="fas fa-chevron-right arrow"></i>
+                        </div>
+                        <div class="pay-mode-card" onclick="selectPaymentMode('cod')">
+                            <div class="pm-icon cod-bg"><i class="fas fa-money-bill-1"></i></div>
+                            <h3>Cash on Delivery</h3>
+                            <p>Pay when you receive</p>
+                            <i class="fas fa-chevron-right arrow"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Screen 3: Payment Details (Specific Methods) -->
+            <div id="payment_details_screen" class="hidden">
+                <div class="pay-header">
+                    <button class="pay-back-btn" onclick="switchScreen('payment_mode_screen')">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <h2 class="pay-title">Payment Details</h2>
+                    <button class="pay-notif-btn">
+                        <i class="fas fa-bell"></i>
+                    </button>
+                </div>
+
+                <div class="pay-body">
+                    <section class="pay-section">
+                        <h3 class="pay-section-title">Payment Method</h3>
+                        <div class="pay-methods-list" id="payMethodList">
+                            <!-- Rendered dynamically by JS based on selected mode -->
+                        </div>
+                    </section>
+
+                    <section class="pay-section">
+                        <h3 class="pay-section-title">Payment Info</h3>
+                        <div class="pay-info-box">
+                            <div class="pib-col">
+                                <small>From</small>
+                                <strong>Naveen Store</strong>
+                            </div>
+                            <div class="pib-divider"></div>
+                            <div class="pib-col">
+                                <small>To</small>
+                                <strong>Default Address</strong>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="pay-summary">
+                        <div class="ps-row">
+                            <span>Subtotal:</span>
+                            <strong id="paySubtotal">₹0</strong>
+                        </div>
+                        <div class="ps-divider"></div>
+                        <div class="ps-row total-row">
+                            <span>Total:</span>
+                            <strong id="payTotal">₹0</strong>
+                        </div>
+                    </div>
+
+                    <button class="pay-now-btn" id="payNowBtn" onclick="processPremiumPayment()">
+                        <i class="fas fa-shield-check"></i>
+                        <span id="payNowBtnText">Secure Pay Now</span>
+                        <div class="pay-spinner hidden" id="payNowSpinner"></div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Screen 4: Payment Status -->
+            <div id="payment_status_screen" class="hidden">
+                <div class="pay-header">
+                    <button class="pay-back-btn" onclick="closeModal('paymentModalOverlay')">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <h2 class="pay-title">Payment Status</h2>
+                    <button class="pay-notif-btn">
+                        <i class="fas fa-bell"></i>
+                    </button>
+                </div>
+
+                <div class="pay-body status-body">
+                    <div class="status-visual">
+                        <div class="concentric-outer">
+                            <div class="concentric-inner">
+                                <div class="status-check">
+                                    <i class="fas fa-check"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="sparkle s1"><i class="fas fa-sparkles"></i></div>
+                        <div class="sparkle s2"><i class="fas fa-sparkles"></i></div>
+                    </div>
+
+                    <h2 class="status-title" id="statusMainTitle">Payment Successful</h2>
+                    <p class="status-subtitle">Transaction was completed securely.</p>
+
+                    <div class="receipt-box">
+                        <div class="rc-row">
+                            <span>Payment Method:</span>
+                            <strong id="rcMethod">VISA Classic</strong>
+                        </div>
+                        <div class="rc-row">
+                            <span>Date:</span>
+                            <strong id="rcDate">28 Feb 2026</strong>
+                        </div>
+                        <div class="rc-row">
+                            <span>Transaction ID:</span>
+                            <strong id="rcId">FT4J5KN0</strong>
+                        </div>
+                        <div class="rc-divider"></div>
+                        <div class="rc-row">
+                            <span>Subtotal:</span>
+                            <strong id="rcSubtotal">₹0</strong>
+                        </div>
+                        <div class="rc-row total-row">
+                            <span>Total:</span>
+                            <strong id="rcTotal">₹0</strong>
+                        </div>
+                    </div>
+
+                    <button class="pay-home-btn" onclick="closeModal('paymentModalOverlay')">
+                        Back to Home
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ════════════════════════  LOW STOCK ALERTS MODAL (NEW)  ══════════════ -->
+    <div class="modal-overlay" id="lowStockModalOverlay">
+        <div class="modal alert-modal">
+            <div class="modal-header red-theme">
+                <h2><i class="fas fa-triangle-exclamation"></i> Low Stock Alerts</h2>
+                <button onclick="closeModal('lowStockModalOverlay')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div id="lowStockList" class="alert-list-styled">
+                    <!-- populated via js -->
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-primary" onclick="closeModal('lowStockModalOverlay')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ════════════════════════  SUCCESS TOAST  ══════════════════════════ -->
+    <div class="toast" id="toast"></div>
+
+    <script src="app.js?v=5"></script>
+    <!-- ════════════════════════════  ADMIN LOGIN MODAL  ════════════════════════════ -->
+    <div id="loginModalOverlay" class="modal-overlay">
+        <div class="modal login-modal">
+            <div class="login-header">
+                <div class="login-logo"><i class="fas fa-lock"></i></div>
+                <h2>Admin Login</h2>
+                <p>Enter your credentials to access the management panel</p>
+            </div>
+            <div class="login-body">
+                <div class="form-group">
+                    <label>Username</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="loginUser" placeholder="Enter username"
+                            onkeydown="if(event.key==='Enter') document.getElementById('loginPass').focus()" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-key"></i>
+                        <input type="password" id="loginPass" placeholder="Enter password"
+                            onkeydown="if(event.key==='Enter') attemptLogin()" />
+                    </div>
+                </div>
+                <button class="login-btn" onclick="attemptLogin()">Login to Dashboard</button>
+                <button class="login-cancel" onclick="closeModal('loginModalOverlay')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>
